@@ -231,6 +231,8 @@ Bahmni.Common = Bahmni.Common || {};
         providerUrl: RESTWS_V1 + "/provider",
         providerAttributeUrl: RESTWS_V1 + "/provider/{{providerUuid}}/attribute",
         drugUrl: RESTWS_V1 + "/drug",
+        drugStockUrl: RESTWS_V1 + "/odooconnector/drugstock",
+        pharmacyProvidersUrl: RESTWS_V1 + "/odooconnector/pharmacyproviders",
         orderTypeUrl: RESTWS_V1 + "/ordertype",
         userUrl: RESTWS_V1 + "/user",
         passwordUrl: RESTWS_V1 + "/password",

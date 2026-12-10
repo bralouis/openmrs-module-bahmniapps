@@ -85,6 +85,32 @@ angular.module('bahmni.common.services')
             });
         };
 
+        // Informational only — never use this to block prescribing/dispensing. providerId scopes
+        // both the quantity and the price/pricelist to the selected pharmacy.
+        var getAvailableStock = function (drugUuid, providerId) {
+            return $http.get(Bahmni.Common.Constants.drugStockUrl, {
+                method: "GET",
+                params: {
+                    drugUuid: drugUuid,
+                    providerId: providerId || undefined
+                },
+                withCredentials: true
+            }).then(function (response) {
+                return response.data;
+            });
+        };
+
+        // Pharmacies (Odoo providers) that drug stock/price can be scoped to, for the Order
+        // Drug panel's pharmacy dropdown.
+        var getPharmacyProviders = function () {
+            return $http.get(Bahmni.Common.Constants.pharmacyProvidersUrl, {
+                method: "GET",
+                withCredentials: true
+            }).then(function (response) {
+                return response.data.results;
+            });
+        };
+
         return {
             search: search,
             getRegimen: getRegimen,
@@ -92,6 +118,8 @@ angular.module('bahmni.common.services')
             sendDiagnosisDrugBundle: sendDiagnosisDrugBundle,
             getDrugConceptSourceMapping: getDrugConceptSourceMapping,
             getCdssEnabled: getCdssEnabled,
+            getAvailableStock: getAvailableStock,
+            getPharmacyProviders: getPharmacyProviders,
             cdssAudit: cdssAudit
         };
     }]);

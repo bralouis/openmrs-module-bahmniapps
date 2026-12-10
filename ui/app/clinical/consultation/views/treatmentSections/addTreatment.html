@@ -39,6 +39,32 @@
                     </button>
                 </span>
                         </div>
+                        <div class="drug-pharmacy-info" ng-if="treatment.drug.uuid && pharmacyProviders.length">
+                            <label for="drug-pharmacy" class="pharmacy-label">{{ ::'MEDICATION_PHARMACY_LABEL' | translate }}</label>
+                            <select id="drug-pharmacy" ng-model="treatment.pharmacy"
+                                    ng-options="provider as provider.name for provider in pharmacyProviders track by provider.id"
+                                    ng-change="onPharmacyChange()">
+                                <option value="">{{ ::'MEDICATION_PHARMACY_PLACEHOLDER' | translate }}</option>
+                            </select>
+                        </div>
+                        <div class="drug-stock-info" ng-if="treatment.drug.uuid && treatment.stockInfo">
+                            <span ng-if="treatment.stockInfo.loading" class="drug-stock-loading">
+                                {{ ::'MEDICATION_STOCK_CHECKING' | translate }}
+                            </span>
+                            <span ng-if="!treatment.stockInfo.loading && treatment.stockInfo.error" class="drug-stock-unavailable">
+                                {{ ::'MEDICATION_STOCK_UNAVAILABLE' | translate }}
+                            </span>
+                            <span ng-if="!treatment.stockInfo.loading && !treatment.stockInfo.error && !treatment.stockInfo.available" class="drug-stock-out">
+                                {{ ::'MEDICATION_STOCK_OUT_OF_STOCK' | translate }}
+                            </span>
+                            <span ng-if="!treatment.stockInfo.loading && !treatment.stockInfo.error && treatment.stockInfo.available" class="drug-stock-available">
+                                {{ ::'MEDICATION_STOCK_AVAILABLE' | translate }}: {{ treatment.stockInfo.quantityAvailable }}
+                            </span>
+                            <span ng-if="!treatment.stockInfo.loading && !treatment.stockInfo.error && treatment.stockInfo.price !== undefined && treatment.stockInfo.price !== null" class="drug-price-info">
+                                {{ ::'MEDICATION_PRICE_LABEL' | translate }}: {{ treatment.stockInfo.price }}
+                                <span ng-if="treatment.stockInfo.pricelistName">({{ treatment.stockInfo.pricelistName }})</span>
+                            </span>
+                        </div>
                     </div>
                 </article>
                 <div class="unit-wrap clearfix">

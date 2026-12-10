@@ -35,6 +35,37 @@
       }
     }
   }
+  .drug-pharmacy-info{
+    clear: both;
+    padding-top: 5px;
+    .pharmacy-label{
+      font-size: 12px;
+      margin-right: 5px;
+    }
+    select{
+      min-width: 180px;
+    }
+  }
+  .drug-stock-info{
+    clear: both;
+    font-size: 12px;
+    padding-top: 3px;
+    .drug-stock-available{
+      color: #2e7d32;
+    }
+    .drug-stock-out{
+      color: #c62828;
+    }
+    .drug-stock-unavailable, .drug-stock-loading{
+      color: #757575;
+      font-style: italic;
+    }
+    .drug-price-info{
+      display: block;
+      color: #37474f;
+      margin-top: 2px;
+    }
+  }
   .edit-drug-order {
     background: $white;
     padding: 6px 5px 6px 8px;

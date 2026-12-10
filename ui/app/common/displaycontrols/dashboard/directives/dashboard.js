@@ -28,6 +28,7 @@ angular.module('bahmni.common.displaycontrol.dashboard')
                     encounterUuid: $scope.activeEncounterUuid,
                     showEditForActiveEncounter: dashboardConfig && dashboardConfig.showEditForActiveEncounter || false,
                     numberOfVisits: dashboardConfig && dashboardConfig.maximumNoOfVisits || undefined,
+                    excludeForms: dashboardConfig && dashboardConfig.excludeForms || [],
                     hasNoHierarchy: $scope.hasNoHierarchy,
                     currentUser: $rootScope.currentUser,
                     consultationMapper: new Bahmni.ConsultationMapper(configurations.dosageFrequencyConfig(), configurations.dosageInstructionConfig(),

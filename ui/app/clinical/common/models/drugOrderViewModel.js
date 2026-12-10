@@ -120,6 +120,7 @@ Bahmni.Clinical.DrugOrderViewModel = function (config, proto, encounterDate) {
     this.quantityUnitEnteredManually = this.quantityUnitEnteredManually || false;
     this.isBeingEdited = this.isBeingEdited || false;
     this.orderAttributes = [];
+    this.pharmacy = this.pharmacy || null;
     this.isNonCodedDrug = this.isNonCodedDrug || false;
     this.isDurationRequired = !(inputOptionsConfig.duration && inputOptionsConfig.duration.required == false);
 
@@ -641,6 +642,31 @@ Bahmni.Clinical.DrugOrderViewModel = function (config, proto, encounterDate) {
                     concept: {uuid: orderAttribute.conceptUuid }
                 };
             });
+        }
+    };
+
+    /**
+     * Records which pharmacy this order's drug stock is charged against, as a text observation
+     * tied to config.pharmacyAttribute.uuid (a "Drug Order Pharmacy" concept) — kept separate
+     * from the boolean-only orderAttributes mechanism above rather than overloading it.
+     *
+     * Known limitation: self.uuid is only populated for orders that already exist server-side
+     * (e.g. edits from drug order history). For a brand-new order, self.uuid is still undefined
+     * at save time, so orderUuid is omitted here and the obs lands as an encounter-level
+     * observation rather than being linked to this specific order — correct for the common case
+     * of one drug order per encounter, ambiguous if several orders in the same encounter use
+     * different pharmacies. Fixing that needs either a client-side temp order UUID the backend
+     * can correlate within one encounter-transaction save, or a two-phase save; neither is done
+     * here.
+     */
+    this.getPharmacyObs = function () {
+        if (self.pharmacy && self.pharmacy.id && config.pharmacyAttribute && config.pharmacyAttribute.uuid) {
+            return {
+                uuid: self.pharmacyObsUuid,
+                value: self.pharmacy.name,
+                orderUuid: self.uuid,
+                concept: {uuid: config.pharmacyAttribute.uuid}
+            };
         }
     };
 
