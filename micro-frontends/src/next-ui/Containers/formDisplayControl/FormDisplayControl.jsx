@@ -63,9 +63,15 @@ export function FormDisplayControl(props) {
         props?.hostData?.numberOfVisits
       );
       const latestForms = await getLatestPublishedForms();
+      const excludeForms = (props?.hostData?.excludeForms || []).map((name) =>
+        name.toLowerCase()
+      );
+      const filteredFormResponseData = (formResponseData || []).filter(
+        (formEntry) => !excludeForms.includes(formEntry.formName?.toLowerCase())
+      );
       var grouped = {};
-      if (formResponseData?.length > 0 && latestForms?.length > 0) {
-        formResponseData.forEach(function (formEntry) {
+      if (filteredFormResponseData?.length > 0 && latestForms?.length > 0) {
+        filteredFormResponseData.forEach(function (formEntry) {
           const latestForm = latestForms.find(
             (latestForm) => formEntry.formName == latestForm.name
           );

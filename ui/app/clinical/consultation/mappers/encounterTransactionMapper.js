@@ -111,6 +111,12 @@ Bahmni.Clinical.EncounterTransactionMapper = function () {
                 });
                 encounterData.observations = encounterData.observations.concat(_.flatten(orderAttributes));
             }
+            if (!_.isEmpty(newlyAddedTreatments)) {
+                var pharmacyObs = newlyAddedTreatments
+                    .map(function (treatment) { return treatment.getPharmacyObs && treatment.getPharmacyObs(); })
+                    .filter(function (obs) { return obs; });
+                encounterData.observations = encounterData.observations.concat(pharmacyObs);
+            }
         };
 
         addObservationsToEncounter();

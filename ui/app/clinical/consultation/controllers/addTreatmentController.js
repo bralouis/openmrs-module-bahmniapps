@@ -44,6 +44,12 @@ angular.module('bahmni.clinical')
 
             $scope.treatmentActionLinks = clinicalAppConfigService.getTreatmentActionLink();
 
+            // Pharmacies (Odoo providers) a drug order's stock/price can be scoped to.
+            $scope.pharmacyProviders = [];
+            drugService.getPharmacyProviders().then(function (providers) {
+                $scope.pharmacyProviders = providers;
+            });
+
             var preFetchDrugsForGivenConceptSet = function () {
                 drugService.getSetMembersOfConcept(treatmentConfig.getDrugConceptSet()).then(function (result) {
                     $scope.drugs = result.map(Bahmni.Clinical.DrugSearchResult.create);
@@ -632,6 +638,7 @@ angular.module('bahmni.clinical')
                             uuid: selectedItem.drug.uuid,
                             drugReferenceMaps: selectedItem.drug.drugReferenceMaps
                         });
+                        fetchDrugStock($scope.treatment, selectedItem.drug.uuid);
                         selectedItem = null;
                         return;
                     }
@@ -640,12 +647,46 @@ angular.module('bahmni.clinical')
                         $scope.treatment.drugNonCoded = $scope.treatment.acceptedItem;
                         delete $scope.treatment.drug;
                         delete $scope.treatment.acceptedItem;
+                        delete $scope.treatment.stockInfo;
                         return;
                     }
                     delete $scope.treatment.drug;
+                    delete $scope.treatment.stockInfo;
                     $scope.newAlerts = [];
                 };
             })();
+
+            // Informational drug-stock and price lookup for the Drugs tab. Never blocks
+            // prescribing/dispensing — any failure just leaves stockInfo in an "unavailable" state.
+            var fetchDrugStock = function (treatment, drugUuid) {
+                var providerId = treatment.pharmacy && treatment.pharmacy.id;
+                treatment.stockInfo = { loading: true };
+                drugService.getAvailableStock(drugUuid, providerId).then(function (stock) {
+                    if (treatment.drug && treatment.drug.uuid !== drugUuid) {
+                        return;
+                    }
+                    treatment.stockInfo = {
+                        loading: false,
+                        available: stock.available,
+                        quantityAvailable: stock.quantityAvailable,
+                        price: stock.price,
+                        pricelistName: stock.pricelistName,
+                        error: stock.error
+                    };
+                }, function () {
+                    if (treatment.drug && treatment.drug.uuid !== drugUuid) {
+                        return;
+                    }
+                    treatment.stockInfo = { loading: false, error: 'Stock information unavailable' };
+                });
+            };
+
+            // Re-checks stock against the newly selected pharmacy for the drug already on the form.
+            $scope.onPharmacyChange = function () {
+                if ($scope.treatment.drug && $scope.treatment.drug.uuid) {
+                    fetchDrugStock($scope.treatment, $scope.treatment.drug.uuid);
+                }
+            };
 
             $scope.clearForm = function () {
                 $scope.treatment = newTreatment();

@@ -160,6 +160,30 @@ describe("FormDisplayControl Component with Accordion and Non-Accordion", () => 
     });
   });
 
+  it("should exclude forms listed in hostData.excludeForms from the list", async () => {
+    const hostDataWithExcludedForms = {
+      ...mockHostData,
+      excludeForms: ["Pre Anaesthesia Assessment"],
+    };
+    const { container } = render(
+      <FormDisplayControl hostData={hostDataWithExcludedForms} />
+    );
+
+    await waitFor(() => {
+      expect(container.querySelectorAll(".bx--accordion__title")).toHaveLength(
+        0
+      );
+      expect(
+        container.querySelectorAll(".form-non-accordion-text")
+      ).toHaveLength(6);
+      expect(
+        Array.from(
+          container.querySelectorAll(".form-non-accordion-text.form-heading")
+        ).map((el) => el.innerHTML)
+      ).toEqual(["Orthopaedic Triage", "Patient Progress Notes and Orders"]);
+    });
+  });
+
   it("should not see edit button for non-active-encounter entries and when showEditForActiveEncounter is true", async () => {
     const { container } = render(
       <FormDisplayControl hostData={mockHostData} />

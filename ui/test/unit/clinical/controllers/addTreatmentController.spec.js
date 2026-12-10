@@ -318,9 +318,10 @@ describe("AddTreatmentController", function () {
             orderSetService.getCalculatedDose.and.returnValue(specUtil.respondWithPromise($q, {
                 dose: 20, doseUnit: 'mg'
             }));
-            locationService = jasmine.createSpyObj('locationService', ['getLoggedInLocation']);
+            locationService = jasmine.createSpyObj('locationService', ['getLoggedInLocation', 'getAllByTag']);
+            locationService.getAllByTag.and.returnValue(specUtil.respondWithPromise($q, {results: []}));
 
-            drugService = jasmine.createSpyObj('drugService', ['getSetMembersOfConcept', 'sendDiagnosisDrugBundle', 'getCdssEnabled', 'cdssAudit', 'getDrugConceptSourceMapping']);
+            drugService = jasmine.createSpyObj('drugService', ['getSetMembersOfConcept', 'sendDiagnosisDrugBundle', 'getCdssEnabled', 'cdssAudit', 'getDrugConceptSourceMapping', 'getAvailableStock', 'getPharmacyProviders']);
             diagnosisService = jasmine.createSpyObj('diagnosisService', ['getPatientDiagnosis']);
             drugs = [
                 { name: "T", dosageForm: { display: "something" }, uuid: "123-12321" },
@@ -333,6 +334,8 @@ describe("AddTreatmentController", function () {
             drugService.getCdssEnabled.and.returnValue(specUtil.respondWith(true));
             drugService.cdssAudit.and.returnValue(specUtil.respondWith(true));
             drugService.getDrugConceptSourceMapping.and.returnValue(specUtil.respondWithPromise($q, {entry: []}));
+            drugService.getAvailableStock.and.returnValue(specUtil.respondWithPromise($q, {available: true, quantityAvailable: 10}));
+            drugService.getPharmacyProviders.and.returnValue(specUtil.respondWithPromise($q, []));
 
             cdssService = jasmine.createSpyObj('cdssService', ['createFhirBundle', 'sendDiagnosisDrugBundle', 'createParams', 'addNewAlerts', 'sortInteractionsByStatus', 'getAlerts']);
             cdssService.getAlerts.and.returnValue(specUtil.respondWith(cdssResponse));
